@@ -28,12 +28,49 @@
             background-color: var(--bg);
             color: var(--text);
             line-height: 1.65;
-            padding: 2.5rem 1.25rem;
+            padding: 2rem 1.25rem 2.5rem;
         }
 
         .container {
             max-width: 920px;
             margin: 0 auto;
+        }
+
+        /* Selector de idioma */
+        .topbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1.5rem;
+        }
+
+        .lang-switcher {
+            display: inline-flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.2rem;
+            gap: 0.2rem;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.3rem 0.65rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn:hover {
+            color: var(--text);
+        }
+
+        .lang-btn.active {
+            background: var(--accent);
+            color: #0f172a;
         }
 
         /* Header / Hero */
@@ -230,42 +267,50 @@
 </head>
 <body>
     <div class="container">
+        <div class="topbar">
+            <div class="lang-switcher" role="group" aria-label="Selector de idioma">
+                <button class="lang-btn" data-lang="es">ES</button>
+                <button class="lang-btn" data-lang="ca">CA</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+        </div>
+
         <header>
-            <span class="status">● Disponible para conectar</span>
+            <span class="status" data-i18n="status">● Disponible para conectar</span>
             <h1>Javier Carretón Redondo</h1>
-            <p class="role">Desarrollador Full-Stack · Java / Spring Boot · Angular · Cloud &amp; CI/CD</p>
-            <p class="summary">
+            <p class="role" data-i18n="role">Desarrollador Full-Stack · Java / Spring Boot · Angular · Cloud &amp; CI/CD</p>
+            <p class="summary" data-i18n="summary">
                 Especializado en el desarrollo, mantenimiento y evolución de plataformas SaaS empresariales en entornos cloud. Experiencia en arquitectura backend con Spring Boot, frontend con Angular, modelado y migraciones de bases de datos PostgreSQL y automatización de despliegues.
             </p>
             <div class="actions">
-                <a class="btn btn-primary" href="mailto:jcarreton@jcarreton.com">Contactar por Email</a>
+                <a class="btn btn-primary" href="mailto:jcarreton@jcarreton.com" data-i18n="btn_email">Contactar por Email</a>
                 <a class="btn" href="https://www.linkedin.com/in/carretonredondojavier" target="_blank" rel="noopener">LinkedIn</a>
                 <a class="btn" href="https://github.com/glutenking" target="_blank" rel="noopener">GitHub</a>
                 <!-- Si subes un PDF al mismo repo, descomenta esta línea: -->
-                <!-- <a class="btn" href="./CV_Javier_Carreton.pdf" target="_blank">Descargar CV (PDF)</a> -->
+                <!-- <a class="btn" href="./CV_Javier_Carreton.pdf" target="_blank" data-i18n="btn_cv">Descargar CV (PDF)</a> -->
             </div>
         </header>
 
         <section>
-            <h2>Experiencia Profesional</h2>
+            <h2 data-i18n="sec_exp">Experiencia Profesional</h2>
 
             <article class="exp-card">
                 <div class="exp-header">
                     <div>
-                        <span class="exp-title">Desarrollador Full-Stack</span>
+                        <span class="exp-title" data-i18n="exp_title">Desarrollador Full-Stack</span>
                         <span class="exp-company"> · Novaltra</span>
                     </div>
-                    <span class="exp-date">Actualidad</span>
+                    <span class="exp-date" data-i18n="exp_date">Actualidad</span>
                 </div>
-                <p style="font-size: 0.92rem; color: var(--muted);">
+                <p style="font-size: 0.92rem; color: var(--muted);" data-i18n="exp_intro">
                     Desarrollo y mantenimiento del ecosistema SaaS Construction 4.0 (<em>Work, Libros Digitales, Plus, Rehabimat, Profit e Indycce</em>).
                 </p>
                 <ul>
-                    <li>Diseño y evolución de servicios backend con <strong>Java / Spring Boot</strong> y librerías compartidas internas (<code>novaltra-utils</code>).</li>
-                    <li>Desarrollo y migración de interfaces web con <strong>Angular (v8 / v20)</strong> y componentes reutilizables (<code>@novaltra/novaltra-libs</code>).</li>
-                    <li>Gestión de bases de datos relacionales <strong>PostgreSQL</strong> con control de versiones de esquema mediante <strong>Liquibase</strong>.</li>
-                    <li>Implementación de cumplimiento normativo y facturación electrónica (<strong>Verifactu</strong>).</li>
-                    <li>Integración y despliegue continuo (<strong>CI/CD</strong>) con <strong>GitLab CI</strong> en entornos de contenedores sobre <strong>IBM Cloud IKS</strong> (Kubernetes).</li>
+                    <li data-i18n="exp_li1">Diseño y evolución de servicios backend con <strong>Java / Spring Boot</strong> y librerías compartidas internas (<code>novaltra-utils</code>).</li>
+                    <li data-i18n="exp_li2">Desarrollo y migración de interfaces web con <strong>Angular (v8 / v20)</strong> y componentes reutilizables (<code>@novaltra/novaltra-libs</code>).</li>
+                    <li data-i18n="exp_li3">Gestión de bases de datos relacionales <strong>PostgreSQL</strong> con control de versiones de esquema mediante <strong>Liquibase</strong>.</li>
+                    <li data-i18n="exp_li4">Implementación de cumplimiento normativo y facturación electrónica (<strong>Verifactu</strong>).</li>
+                    <li data-i18n="exp_li5">Integración y despliegue continuo (<strong>CI/CD</strong>) con <strong>GitLab CI</strong> en entornos de contenedores sobre <strong>IBM Cloud IKS</strong> (Kubernetes).</li>
                 </ul>
                 <div class="tags">
                     <span class="tag">Java</span>
@@ -281,14 +326,14 @@
         </section>
 
         <section>
-            <h2>Stack Tecnológico y Competencias</h2>
+            <h2 data-i18n="sec_stack">Stack Tecnológico y Competencias</h2>
             <div class="grid">
                 <div class="skill-card">
-                    <h3>Backend &amp; Datos</h3>
+                    <h3 data-i18n="skill_backend">Backend &amp; Datos</h3>
                     <div class="tags">
                         <span class="tag">Java</span>
                         <span class="tag">Spring Boot</span>
-                        <span class="tag">APIs REST</span>
+                        <span class="tag" data-i18n="tag_rest">APIs REST</span>
                         <span class="tag">PostgreSQL</span>
                         <span class="tag">Liquibase</span>
                         <span class="tag">SQL</span>
@@ -301,60 +346,195 @@
                         <span class="tag">Angular</span>
                         <span class="tag">TypeScript</span>
                         <span class="tag">HTML5 &amp; CSS3</span>
-                        <span class="tag">Librerías UI</span>
+                        <span class="tag" data-i18n="tag_ui">Librerías UI</span>
                     </div>
                 </div>
 
                 <div class="skill-card">
-                    <h3>Cloud, DevOps &amp; Sistemas</h3>
+                    <h3 data-i18n="skill_cloud">Cloud, DevOps &amp; Sistemas</h3>
                     <div class="tags">
                         <span class="tag">Git &amp; GitLab CI</span>
                         <span class="tag">Docker</span>
                         <span class="tag">Kubernetes (IKS)</span>
                         <span class="tag">Linux</span>
-                        <span class="tag">Redes &amp; Seguridad</span>
+                        <span class="tag" data-i18n="tag_net">Redes &amp; Seguridad</span>
                     </div>
                 </div>
             </div>
         </section>
 
         <section>
-            <h2>Idiomas</h2>
+            <h2 data-i18n="sec_langs">Idiomas</h2>
             <div class="grid">
                 <div class="skill-card">
-                    <h3>Castellano</h3>
-                    <p class="lang-level">Nativo</p>
+                    <h3 data-i18n="lang_es">Castellano</h3>
+                    <p class="lang-level" data-i18n="level_native">Nativo</p>
                 </div>
 
                 <div class="skill-card">
-                    <h3>Catalán</h3>
-                    <p class="lang-level">Nativo</p>
+                    <h3 data-i18n="lang_ca">Catalán</h3>
+                    <p class="lang-level" data-i18n="level_native">Nativo</p>
                 </div>
 
                 <div class="skill-card">
-                    <h3>Inglés</h3>
-                    <p class="lang-level">Competencia profesional / En preparación C1</p>
+                    <h3 data-i18n="lang_en">Inglés</h3>
+                    <p class="lang-level" data-i18n="level_en">Competencia profesional / En preparación C1</p>
                 </div>
             </div>
         </section>
 
         <section>
-            <h2>Contacto</h2>
+            <h2 data-i18n="sec_contact">Contacto</h2>
             <div class="exp-card" style="margin-bottom: 0;">
-                <p style="font-size: 0.94rem; color: var(--muted); margin-bottom: 0.85rem;">
+                <p style="font-size: 0.94rem; color: var(--muted); margin-bottom: 0.85rem;" data-i18n="contact_text">
                     Si quieres comentar una oportunidad laboral, un proyecto o simplemente conectar, puedes escribirme directamente o visitar mi perfil en LinkedIn.
                 </p>
                 <div class="actions">
                     <a class="btn btn-primary" href="mailto:jcarreton@jcarreton.com">jcarreton@jcarreton.com</a>
-                    <a class="btn" href="https://www.linkedin.com/in/carretonrendondojavier" target="_blank" rel="noopener">Perfil de LinkedIn</a>
+                    <a class="btn" href="https://www.linkedin.com/in/carretonredondojavier" target="_blank" rel="noopener" data-i18n="btn_linkedin">Perfil de LinkedIn</a>
                 </div>
             </div>
         </section>
 
         <footer>
             <span>© 2026 Javier Carretón Redondo · jcarreton.com</span>
-            <span>Portfolio Profesional</span>
+            <span data-i18n="footer_label">Portfolio Profesional</span>
         </footer>
     </div>
+
+    <script>
+        const translations = {
+            es: {
+                meta_desc: "Portfolio profesional de Javier Carretón: desarrollo Full-Stack (Java Spring Boot, Angular), arquitectura SaaS, bases de datos PostgreSQL y DevOps.",
+                status: "● Disponible para conectar",
+                role: "Desarrollador Full-Stack · Java / Spring Boot · Angular · Cloud & CI/CD",
+                summary: "Especializado en el desarrollo, mantenimiento y evolución de plataformas SaaS empresariales en entornos cloud. Experiencia en arquitectura backend con Spring Boot, frontend con Angular, modelado y migraciones de bases de datos PostgreSQL y automatización de despliegues.",
+                btn_email: "Contactar por Email",
+                btn_cv: "Descargar CV (PDF)",
+                sec_exp: "Experiencia Profesional",
+                exp_title: "Desarrollador Full-Stack",
+                exp_date: "Actualidad",
+                exp_intro: "Desarrollo y mantenimiento del ecosistema SaaS Construction 4.0 (<em>Work, Libros Digitales, Plus, Rehabimat, Profit e Indycce</em>).",
+                exp_li1: "Diseño y evolución de servicios backend con <strong>Java / Spring Boot</strong> y librerías compartidas internas (<code>novaltra-utils</code>).",
+                exp_li2: "Desarrollo y migración de interfaces web con <strong>Angular (v8 / v20)</strong> y componentes reutilizables (<code>@novaltra/novaltra-libs</code>).",
+                exp_li3: "Gestión de bases de datos relacionales <strong>PostgreSQL</strong> con control de versiones de esquema mediante <strong>Liquibase</strong>.",
+                exp_li4: "Implementación de cumplimiento normativo y facturación electrónica (<strong>Verifactu</strong>).",
+                exp_li5: "Integración y despliegue continuo (<strong>CI/CD</strong>) con <strong>GitLab CI</strong> en entornos de contenedores sobre <strong>IBM Cloud IKS</strong> (Kubernetes).",
+                sec_stack: "Stack Tecnológico y Competencias",
+                skill_backend: "Backend & Datos",
+                tag_rest: "APIs REST",
+                tag_ui: "Librerías UI",
+                skill_cloud: "Cloud, DevOps & Sistemas",
+                tag_net: "Redes & Seguridad",
+                sec_langs: "Idiomas",
+                lang_es: "Castellano",
+                lang_ca: "Catalán",
+                lang_en: "Inglés",
+                level_native: "Nativo",
+                level_en: "Competencia profesional / En preparación C1",
+                sec_contact: "Contacto",
+                contact_text: "Si quieres comentar una oportunidad laboral, un proyecto o simplemente conectar, puedes escribirme directamente o visitar mi perfil en LinkedIn.",
+                btn_linkedin: "Perfil de LinkedIn",
+                footer_label: "Portfolio Profesional"
+            },
+            ca: {
+                meta_desc: "Portfolio professional de Javier Carretón: desenvolupament Full-Stack (Java Spring Boot, Angular), arquitectura SaaS, bases de dades PostgreSQL i DevOps.",
+                status: "● Disponible per connectar",
+                role: "Desenvolupador Full-Stack · Java / Spring Boot · Angular · Cloud & CI/CD",
+                summary: "Especialitzat en el desenvolupament, manteniment i evolució de plataformes SaaS empresarials en entorns cloud. Experiència en arquitectura backend amb Spring Boot, frontend amb Angular, modelatge i migracions de bases de dades PostgreSQL i automatització de desplegaments.",
+                btn_email: "Contactar per Email",
+                btn_cv: "Descarregar CV (PDF)",
+                sec_exp: "Experiència Professional",
+                exp_title: "Desenvolupador Full-Stack",
+                exp_date: "Actualitat",
+                exp_intro: "Desenvolupament i manteniment de l'ecosistema SaaS Construction 4.0 (<em>Work, Libros Digitales, Plus, Rehabimat, Profit i Indycce</em>).",
+                exp_li1: "Disseny i evolució de serveis backend amb <strong>Java / Spring Boot</strong> i llibreries compartides internes (<code>novaltra-utils</code>).",
+                exp_li2: "Desenvolupament i migració d'interfícies web amb <strong>Angular (v8 / v20)</strong> i components reutilitzables (<code>@novaltra/novaltra-libs</code>).",
+                exp_li3: "Gestió de bases de dades relacionals <strong>PostgreSQL</strong> amb control de versions d'esquema mitjançant <strong>Liquibase</strong>.",
+                exp_li4: "Implementació de compliment normatiu i facturació electrònica (<strong>Verifactu</strong>).",
+                exp_li5: "Integració i desplegament continu (<strong>CI/CD</strong>) amb <strong>GitLab CI</strong> en entorns de contenidors sobre <strong>IBM Cloud IKS</strong> (Kubernetes).",
+                sec_stack: "Stack Tecnològic i Competències",
+                skill_backend: "Backend & Dades",
+                tag_rest: "APIs REST",
+                tag_ui: "Llibreries UI",
+                skill_cloud: "Cloud, DevOps & Sistemes",
+                tag_net: "Xarxes & Seguretat",
+                sec_langs: "Idiomes",
+                lang_es: "Castellà",
+                lang_ca: "Català",
+                lang_en: "Anglès",
+                level_native: "Natiu",
+                level_en: "Competència professional / En preparació C1",
+                sec_contact: "Contacte",
+                contact_text: "Si vols comentar una oportunitat laboral, un projecte o simplement connectar, pots escriure'm directament o visitar el meu perfil de LinkedIn.",
+                btn_linkedin: "Perfil de LinkedIn",
+                footer_label: "Portfolio Professional"
+            },
+            en: {
+                meta_desc: "Professional portfolio of Javier Carretón: Full-Stack development (Java Spring Boot, Angular), SaaS architecture, PostgreSQL databases, and DevOps.",
+                status: "● Open to connect",
+                role: "Full-Stack Developer · Java / Spring Boot · Angular · Cloud & CI/CD",
+                summary: "Specialized in developing, maintaining, and evolving enterprise SaaS platforms in cloud environments. Experience in backend architecture with Spring Boot, frontend with Angular, PostgreSQL database modeling and migrations, and deployment automation.",
+                btn_email: "Contact via Email",
+                btn_cv: "Download CV (PDF)",
+                sec_exp: "Professional Experience",
+                exp_title: "Full-Stack Developer",
+                exp_date: "Present",
+                exp_intro: "Development and maintenance of the Construction 4.0 SaaS ecosystem (<em>Work, Libros Digitales, Plus, Rehabimat, Profit, and Indycce</em>).",
+                exp_li1: "Design and evolution of backend services using <strong>Java / Spring Boot</strong> and shared internal libraries (<code>novaltra-utils</code>).",
+                exp_li2: "Development and migration of web interfaces with <strong>Angular (v8 / v20)</strong> and reusable components (<code>@novaltra/novaltra-libs</code>).",
+                exp_li3: "Management of relational <strong>PostgreSQL</strong> databases with schema version control via <strong>Liquibase</strong>.",
+                exp_li4: "Implementation of regulatory compliance and electronic invoicing (<strong>Verifactu</strong>).",
+                exp_li5: "Continuous integration and deployment (<strong>CI/CD</strong>) with <strong>GitLab CI</strong> in containerized environments on <strong>IBM Cloud IKS</strong> (Kubernetes).",
+                sec_stack: "Tech Stack & Skills",
+                skill_backend: "Backend & Data",
+                tag_rest: "REST APIs",
+                tag_ui: "UI Libraries",
+                skill_cloud: "Cloud, DevOps & Systems",
+                tag_net: "Networking & Security",
+                sec_langs: "Languages",
+                lang_es: "Spanish",
+                lang_ca: "Catalan",
+                lang_en: "English",
+                level_native: "Native",
+                level_en: "Professional proficiency / Preparing for C1",
+                sec_contact: "Contact",
+                contact_text: "If you'd like to discuss a job opportunity, a project, or simply connect, feel free to email me directly or visit my LinkedIn profile.",
+                btn_linkedin: "LinkedIn Profile",
+                footer_label: "Professional Portfolio"
+            }
+        };
+
+        function setLanguage(lang) {
+            if (!translations[lang]) lang = "es";
+            document.documentElement.lang = lang;
+            localStorage.setItem("portfolio_lang", lang);
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc && translations[lang].meta_desc) {
+                metaDesc.setAttribute("content", translations[lang].meta_desc);
+            }
+
+            document.querySelectorAll(".lang-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+            });
+        }
+
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+            btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
+        });
+
+        const savedLang = localStorage.getItem("portfolio_lang");
+        const browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
+        const initialLang = savedLang || (["es", "ca", "en"].includes(browserLang) ? browserLang : "es");
+        setLanguage(initialLang);
+    </script>
 </body>
 </html>
