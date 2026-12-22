@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Deuda Salarial - Técnica Superior en Higiene Bucodental (Grupo 3 Nivel 1, Catalunya)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js para gráfico comparativo -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        @media print {
+            body { background: #fff !important; font-size: 11px; }
+            .no-print { display: none !important; }
+            .print-break { page-break-inside: avoid; }
+            .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            .bg-navy-900 { background-color: #0f172a !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            input, select { border: none !important; background: transparent !important; padding: 0 !important; }
+        }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Notificación Toast (sustituye a alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm no-print">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Operación completada</span>
+    </div>
+
+    <!-- Cabecera Corporativa -->
+    <header class="bg-navy-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-1">
+                        <i data-lucide="scale" class="w-4 h-4"></i>
+                        <span>Reclamación de Cantidades · Art. 29 y 59.2 ET · Catalunya</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Calculadora de Deuda Salarial — Téc. Sup. Higiene Bucodental</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                        <strong class="text-white">Categoría:</strong> Grupo 3, Nivel 1 &nbsp;|&nbsp;
+                        <strong class="text-white">Jornada:</strong> 36 h/sem sobre 1.726 h/año &nbsp;|&nbsp;
+                        <strong class="text-white">Antigüedad contrato:</strong> 03/07/2024
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print">
+                    <button onclick="exportarCSV()" class="inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Exportar CSV
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i> Imprimir / PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow w-full">
+
+        <!-- Alerta Dinámica de Parcialidad -->
+        <div id="alerta-parcialidad" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 print-break">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs sm:text-sm text-amber-900">
+                <p class="font-semibold">Resumen de auditoría salarial y coeficiente de jornada</p>
+                <p class="mt-0.5" id="texto-alerta-parcialidad">Calculando diferencias respecto al convenio...</p>
+            </div>
+        </div>
+
+        <!-- Tarjetas KPI Superiores -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 print-break">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Deuda Bruta Acumulada</p>
+                <p class="text-xl sm:text-2xl font-bold text-slate-800 mt-1" id="kpi-deuda-bruta">0,00 €</p>
+                <p class="text-[11px] text-slate-400 mt-1">Antes de descontar atrasos</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-200 bg-emerald-50/30">
+                <p class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Atrasos Ya Pagados</p>
+                <p class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1" id="kpi-atrasos">0,00 €</p>
+                <p class="text-[11px] text-emerald-600/80 mt-1">Recibo 29/09/2026</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-red-200 bg-red-50/30">
+                <p class="text-xs font-medium text-red-700 uppercase tracking-wider">Deuda Bruta Neta Pend.</p>
+                <p class="text-xl sm:text-2xl font-bold text-red-600 mt-1" id="kpi-principal">0,00 €</p>
+                <p class="text-[11px] text-red-500/80 mt-1">Principal adeudado neto</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-amber-200 bg-amber-50/30">
+                <p class="text-xs font-medium text-amber-700 uppercase tracking-wider">Interés por Mora</p>
+                <p class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" id="kpi-interes">0,00 €</p>
+                <p class="text-[11px] text-amber-600/80 mt-1" id="kpi-interes-sub">10% anual (Art. 29.3 ET)</p>
+            </div>
+            <div class="bg-navy-900 rounded-xl p-4 shadow-sm text-white">
+                <p class="text-xs font-medium text-emerald-400 uppercase tracking-wider">Total Reclamable</p>
+                <p class="text-xl sm:text-2xl font-extrabold text-white mt-1" id="kpi-total">0,00 €</p>
+                <p class="text-[11px] text-slate-300 mt-1">Deuda Neta + Intereses</p>
+            </div>
+        </section>
+
+        <!-- Panel de Parámetros Oficiales (100% Editables) -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-break">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-600"></i>
+                    Parámetros de Convenio 2026 (100% Editables)
+                </h2>
+                <button onclick="recalcularPctDesdeJornada()" class="no-print inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Recalcular % desde 36h / semanas laborables
+                </button>
+            </div>
+            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Salario Base Convenio (100% jornada)</label>
+                    <div class="relative">
+                        <input type="number" step="0.01" id="param-sb" value="1883.41" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                        <span class="absolute right-3 top-2 text-slate-400 text-sm">€</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Plus Transporte Convenio (mensual)</label>
+                    <div class="relative">
+                        <input type="number" step="0.01" id="param-pt" value="59.22" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                        <span class="absolute right-3 top-2 text-slate-400 text-sm">€</span>
+                    </div>
+                    <select id="param-pt-modo" class="mt-1.5 w-full rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 focus:outline-none">
+                        <option value="integro" selected>Aplicar Plus Transporte Íntegro (100%)</option>
+                        <option value="prorrateado">Prorratear por % de jornada real</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Antigüedad Tramo 1 (1 año · Ene–Jun)</label>
+                    <div class="relative">
+                        <input type="number" step="0.01" id="param-ant1" value="9.39" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                        <span class="absolute right-3 top-2 text-slate-400 text-sm">€</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">100% jornada (se prorratea al % real)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Antigüedad Tramo 2 (2 años · Jul–Dic)</label>
+                    <div class="relative">
+                        <input type="number" step="0.01" id="param-ant2" value="18.69" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                        <span class="absolute right-3 top-2 text-slate-400 text-sm">€</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">100% jornada (se prorratea al % real)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Horas Anuales Convenio (h/año)</label>
+                    <input type="number" step="1" id="param-horas-anuales" value="1726" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Horas Semanales Reales / Sem. Lab.</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" step="0.1" id="param-horas-sem" value="36" title="Horas semanales reales" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                        <input type="number" step="0.5" id="param-semanas-lab" value="46" title="Semanas laborables al año" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1" id="label-sem-ref">1726h ÷ 46 sem = 37,52 h/sem (95,95%)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">% Jornada Real Aplicable</label>
+                    <div class="relative">
+                        <input type="number" step="0.01" id="param-pct-jornada" value="95.80" class="w-full rounded-lg border border-emerald-400 bg-emerald-50/40 px-3 py-2 text-sm font-bold text-emerald-800 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <span class="absolute right-3 top-2 text-emerald-600 text-sm">%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Por defecto 95,80% (editable)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Interés Mora Anual / Pagas Extras</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="relative">
+                            <input type="number" step="0.5" id="param-interes" value="10" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-semibold focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                            <span class="absolute right-2 top-2 text-slate-400 text-xs">%</span>
+                        </div>
+                        <select id="param-pagas" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-sm font-semibold bg-white focus:outline-none">
+                            <option value="2" selected>2 pagas</option>
+                            <option value="3">3 pagas</option>
+                        </select>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Art. 29.3 ET · Verano y Navidad</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Desglose por Concepto + Gráfico Comparativo -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break">
+            <div class="lg:col-span-6 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+                    <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="calculator" class="w-4 h-4 text-slate-600"></i>
+                        Desglose Detallado por Concepto Salarial
+                    </h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-4">Concepto</th>
+                                <th class="py-2.5 px-3 text-right">Pagado</th>
+                                <th class="py-2.5 px-3 text-right">Convenio</th>
+                                <th class="py-2.5 px-4 text-right">Diferencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-conceptos-body" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="tabla-conceptos-foot" class="bg-slate-50 font-bold text-navy-900 border-t border-slate-200"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-600"></i>
+                        Comparativa Mensual: Pagado vs. Convenio (€)
+                    </h2>
+                </div>
+                <div class="relative flex-grow min-h-[250px]">
+                    <canvas id="graficoComparativo"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recibo de Atrasos Ya Pagado (Editable) -->
+        <section class="bg-white rounded-xl shadow-sm border border-emerald-200 overflow-hidden print-break">
+            <div class="px-5 py-3 bg-emerald-50/70 border-b border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <h2 class="text-sm font-bold text-emerald-900 flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-4 h-4 text-emerald-700"></i>
+                    Recibo de Atrasos Ya Abonado (29/09/2026) — Se descuenta del total adeudado
+                </h2>
+                <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full" id="atrasos-total-badge">Total: 480,68 €</span>
+            </div>
+            <div class="p-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Salario Base (€)</label>
+                    <input type="number" step="0.01" id="atr-sb" value="394.96" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Horas Comp. (€)</label>
+                    <input type="number" step="0.01" id="atr-hc" value="5.96" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">P.P. Verano (€)</label>
+                    <input type="number" step="0.01" id="atr-ppv" value="32.96" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">P.P. Navidad (€)</label>
+                    <input type="number" step="0.01" id="atr-ppn" value="32.96" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Plus Transp. (€)</label>
+                    <input type="number" step="0.01" id="atr-pt" value="13.84" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabla Principal Mes a Mes (Editable en línea) -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-break">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-slate-600"></i>
+                        Nóminas Mes a Mes (Editables en línea)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Comparación homogénea (sin Horas Comp.). Pulsa la lupa para ver cada fórmula exacta aplicada en el mes.</p>
+                </div>
+                <button onclick="abrirModalMes()" class="no-print inline-flex items-center justify-center gap-1.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Añadir Mes (ej. Dic 2025)
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left whitespace-nowrap">
+                    <thead class="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="py-2.5 px-3">Periodo</th>
+                            <th class="py-2.5 px-2 text-center">Tramo</th>
+                            <th class="py-2.5 px-2 text-right">SB Pag.</th>
+                            <th class="py-2.5 px-2 text-right">Ant. Pag.</th>
+                            <th class="py-2.5 px-2 text-right">PP Ver.</th>
+                            <th class="py-2.5 px-2 text-right">PP Nav.</th>
+                            <th class="py-2.5 px-2 text-right">Plus T.</th>
+                            <th class="py-2.5 px-2 text-right">HC (€)*</th>
+                            <th class="py-2.5 px-2 text-right">Bruto Pag.</th>
+                            <th class="py-2.5 px-2 text-right">Bruto Conv.</th>
+                            <th class="py-2.5 px-2 text-right">Dif. Mes</th>
+                            <th class="py-2.5 px-2 text-right">Int. Mora</th>
+                            <th class="py-2.5 px-2 text-center no-print">Desglose</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-meses-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+            <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500">
+                *Nota: <strong>Bruto Pagado</strong> excluye las Horas Complementarias (HC) para realizar una comparación homogénea frente a los conceptos fijos mensuales del Convenio. Las HC se muestran de forma informativa.
+            </div>
+        </section>
+
+        <!-- Nota Legal -->
+        <footer class="text-[11px] text-slate-500 text-center pb-6 px-4">
+            <p><strong>Nota legal:</strong> Herramienta orientativa de auditoría salarial. Según el Art. 59.2 del Estatuto de los Trabajadores, las acciones para reclamar salarios prescriben al año. El interés por mora (Art. 29.3 ET) se calcula de forma proporcional a los meses transcurridos.</p>
+        </footer>
+    </main>
+
+    <!-- Modal: Desglose detallado del mes -->
+    <div id="modal-detalle" class="fixed inset-0 bg-navy-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden">
+            <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm" id="modal-detalle-titulo">Desglose y Fórmulas del Mes</h3>
+                <button onclick="cerrarModal('modal-detalle')" class="text-slate-300 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs sm:text-sm" id="modal-detalle-contenido"></div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="cerrarModal('modal-detalle')" class="bg-navy-800 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-navy-700 cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Añadir nuevo mes -->
+    <div id="modal-nuevo-mes" class="fixed inset-0 bg-navy-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm">Añadir Mes (ej. Diciembre 2025)</h3>
+                <button onclick="cerrarModal('modal-nuevo-mes')" class="text-slate-300 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">Periodo</label>
+                        <input type="text" id="nuevo-nombre" placeholder="Dic 2025" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">Tramo Antigüedad</label>
+                        <select id="nuevo-tramo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                            <option value="1" selected>Tramo 1 (1 año)</option>
+                            <option value="2">Tramo 2 (2 años)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">Meses Mora</label>
+                        <input type="number" id="nuevo-mora" value="12" min="0" max="24" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">SB Pagado (€)</label>
+                        <input type="number" step="0.01" id="nuevo-sb" value="1645.70" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">Antig. Pagada (€)</label>
+                        <input type="number" step="0.01" id="nuevo-ant" value="8.20" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">Plus Transp. (€)</label>
+                        <input type="number" step="0.01" id="nuevo-pt" value="57.49" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="cerrarModal('modal-nuevo-mes')" class="text-slate-600 text-xs font-medium px-3 py-2 rounded-lg hover:bg-slate-200 cursor-pointer">Cancelar</button>
+                <button onclick="confirmarNuevoMes()" class="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-emerald-500 cursor-pointer">Añadir Mes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 12 nóminas 2026 precargadas con los datos exactos
+        let nominas = [
+            { id: '2026-01', periodo: 'Ene 2026', tramo: 1, mesesMora: 11, sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 144 },
+            { id: '2026-02', periodo: 'Feb 2026', tramo: 1, mesesMora: 10, sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 144 },
+            { id: '2026-03', periodo: 'Mar 2026', tramo: 1, mesesMora: 9,  sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 158 },
+            { id: '2026-04', periodo: 'Abr 2026', tramo: 1, mesesMora: 8,  sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 151 },
+            { id: '2026-05', periodo: 'May 2026', tramo: 1, mesesMora: 7,  sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 144 },
+            { id: '2026-06', periodo: 'Jun 2026', tramo: 1, mesesMora: 6,  sb: 1645.70, ant: 8.20,  hc: 0,      ppv: 137.82, ppn: 137.82, pt: 57.49, horas: 158 },
+            { id: '2026-07', periodo: 'Jul 2026', tramo: 2, mesesMora: 5,  sb: 1645.70, ant: 16.33, hc: 0,      ppv: 138.50, ppn: 138.50, pt: 57.49, horas: 166 },
+            { id: '2026-08', periodo: 'Ago 2026', tramo: 2, mesesMora: 4,  sb: 1645.70, ant: 16.33, hc: 200.03, ppv: 138.50, ppn: 138.50, pt: 57.49, horas: 151 },
+            { id: '2026-09', periodo: 'Sep 2026', tramo: 2, mesesMora: 3,  sb: 1695.07, ant: 16.33, hc: 35.31,  ppv: 142.62, ppn: 142.62, pt: 59.22, horas: 158 },
+            { id: '2026-10', periodo: 'Oct 2026', tramo: 2, mesesMora: 2,  sb: 1695.07, ant: 16.33, hc: 0,      ppv: 142.62, ppn: 142.62, pt: 59.22, horas: 151 },
+            { id: '2026-11', periodo: 'Nov 2026', tramo: 2, mesesMora: 1,  sb: 1695.07, ant: 16.33, hc: 0,      ppv: 142.62, ppn: 142.62, pt: 59.22, horas: 151 },
+            { id: '2026-12', periodo: 'Dic 2026*', tramo: 2, mesesMora: 0, sb: 1695.07, ant: 16.33, hc: 0,      ppv: 142.62, ppn: 142.62, pt: 59.22, horas: 151 }
+        ];
+
+        let chartInstance = null;
+        const fmt = (n) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
+
+        function mostrarToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function recalcularPctDesdeJornada() {
+            const horasAnuales = parseFloat(document.getElementById('param-horas-anuales').value) || 1726;
+            const horasSem = parseFloat(document.getElementById('param-horas-sem').value) || 36;
+            const semLab = parseFloat(document.getElementById('param-semanas-lab').value) || 46;
+            const hSemFull = horasAnuales / semLab;
+            const pct = (horasSem / hSemFull) * 100;
+            document.getElementById('param-pct-jornada').value = pct.toFixed(2);
+            recalcularTodo();
+            mostrarToast(`Porcentaje actualizado a ${pct.toFixed(2)}% (${horasSem}h ÷ ${hSemFull.toFixed(2)}h)`);
+        }
+
+        function obtenerParametros() {
+            const sbConv = parseFloat(document.getElementById('param-sb').value) || 0;
+            const ptConv = parseFloat(document.getElementById('param-pt').value) || 0;
+            const ptIntegro = document.getElementById('param-pt-modo').value === 'integro';
+            const ant1 = parseFloat(document.getElementById('param-ant1').value) || 0;
+            const ant2 = parseFloat(document.getElementById('param-ant2').value) || 0;
+            const horasAnuales = parseFloat(document.getElementById('param-horas-anuales').value) || 1726;
+            const horasSem = parseFloat(document.getElementById('param-horas-sem').value) || 36;
+            const semLab = parseFloat(document.getElementById('param-semanas-lab').value) || 46;
+            const pctJornada = parseFloat(document.getElementById('param-pct-jornada').value) || 95.8;
+            const interesAnual = parseFloat(document.getElementById('param-interes').value) || 10;
+            const pagas = parseInt(document.getElementById('param-pagas').value) || 2;
+
+            const hSemFull = semLab > 0 ? horasAnuales / semLab : 37.52;
+            const pctRef = hSemFull > 0 ? (horasSem / hSemFull) * 100 : 95.95;
+            document.getElementById('label-sem-ref').textContent = `${horasAnuales}h ÷ ${semLab} sem = ${hSemFull.toFixed(2)} h/sem (${pctRef.toFixed(2)}%)`;
+
+            const atrSB = parseFloat(document.getElementById('atr-sb').value) || 0;
+            const atrHC = parseFloat(document.getElementById('atr-hc').value) || 0;
+            const atrPPV = parseFloat(document.getElementById('atr-ppv').value) || 0;
+            const atrPPN = parseFloat(document.getElementById('atr-ppn').value) || 0;
+            const atrPT = parseFloat(document.getElementById('atr-pt').value) || 0;
+            const atrTotal = atrSB + atrHC + atrPPV + atrPPN + atrPT;
+            document.getElementById('atrasos-total-badge').textContent = `Total: ${fmt(atrTotal)}`;
+
+            return { sbConv, ptConv, ptIntegro, ant1, ant2, horasAnuales, horasSem, semLab, pctJornada, interesAnual, pagas, atrSB, atrHC, atrPPV, atrPPN, atrPT, atrTotal };
+        }
+
+        function recalcularTodo() {
+            const p = obtenerParametros();
+            const tbodyMeses = document.getElementById('tabla-meses-body');
+            tbodyMeses.innerHTML = '';
+
+            let sumSB_P = 0, sumAnt_P = 0, sumPPV_P = 0, sumPPN_P = 0, sumPT_P = 0;
+            let sumSB_D = 0, sumAnt_D = 0, sumPPV_D = 0, sumPPN_D = 0, sumPT_D = 0;
+            let interesTotal = 0;
+
+            const labelsGrafico = [];
+            const dataPagado = [];
+            const dataDebido = [];
+
+            const ratio = p.pctJornada / 100;
+            const sbConvMes = p.sbConv * ratio;
+            const ptConvMes = p.ptIntegro ? p.ptConv : p.ptConv * ratio;
+
+            nominas.forEach((m, idx) => {
+                const antBase = m.tramo === 1 ? p.ant1 : p.ant2;
+                const antConvMes = antBase * ratio;
+                const pagaCadaUna = (sbConvMes + antConvMes) / 12;
+                const ppvConvMes = p.pagas >= 2 ? pagaCadaUna : 0;
+                const ppnConvMes = p.pagas >= 2 ? pagaCadaUna : 0;
+
+                // Comparación homogénea (sin HC)
+                const brutoPagado = m.sb + m.ant + m.ppv + m.ppn + m.pt;
+                const brutoConv = sbConvMes + antConvMes + ppvConvMes + ppnConvMes + ptConvMes;
+                const diffMes = brutoConv - brutoPagado;
+                const intMes = diffMes > 0 ? diffMes * (p.interesAnual / 100) * (m.mesesMora / 12) : 0;
+
+                sumSB_P += m.sb; sumAnt_P += m.ant; sumPPV_P += m.ppv; sumPPN_P += m.ppn; sumPT_P += m.pt;
+                sumSB_D += sbConvMes; sumAnt_D += antConvMes; sumPPV_D += ppvConvMes; sumPPN_D += ppnConvMes; sumPT_D += ptConvMes;
+                interesTotal += intMes;
+
+                labelsGrafico.push(m.periodo);
+                dataPagado.push(Number(brutoPagado.toFixed(2)));
+                dataDebido.push(Number(brutoConv.toFixed(2)));
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-semibold text-navy-900">${m.periodo}</td>
+                    <td class="py-1 px-1 text-center">
+                        <select onchange="actualizarTramo(${idx}, this.value)" class="border border-slate-200 rounded px-1 py-0.5 text-[11px] bg-white">
+                            <option value="1" ${m.tramo === 1 ? 'selected' : ''}>T1</option>
+                            <option value="2" ${m.tramo === 2 ? 'selected' : ''}>T2</option>
+                        </select>
+                    </td>
+                    <td class="py-1 px-1"><input type="number" step="0.01" value="${m.sb.toFixed(2)}" onchange="actualizarCampo(${idx}, 'sb', this.value)" class="w-18 text-right border border-transparent hover:border-slate-300 rounded px-1 py-1 bg-transparent" style="width:72px"></td>
+                    <td class="py-1 px-1"><input type="number" step="0.01" value="${m.ant.toFixed(2)}" onchange="actualizarCampo(${idx}, 'ant', this.value)" class="text-right border border-transparent hover:border-slate-300 rounded px-1 py-1 bg-transparent" style="width:54px"></td>
+                    <td class="py-1 px-1"><input type="number" step="0.01" value="${m.ppv.toFixed(2)}" onchange="actualizarCampo(${idx}, 'ppv', this.value)" class="text-right border border-transparent hover:border-slate-300 rounded px-1 py-1 bg-transparent" style="width:62px"></td>
+                    <td class="py-1 px-1"><input type="number" step="0.01" value="${m.ppn.toFixed(2)}" onchange="actualizarCampo(${idx}, 'ppn', this.value)" class="text-right border border-transparent hover:border-slate-300 rounded px-1 py-1 bg-transparent" style="width:62px"></td>
+                    <td class="py-1 px-1"><input type="number" step="0.01" value="${m.pt.toFixed(2)}" onchange="actualizarCampo(${idx}, 'pt', this.value)" class="text-right border border-transparent hover:border-slate-300 rounded px-1 py-1 bg-transparent" style="width:56px"></td>
+                    <td class="py-2 px-2 text-right text-slate-400">${m.hc > 0 ? fmt(m.hc) : '—'}</td>
+                    <td class="py-2 px-2 text-right font-medium text-slate-700">${fmt(brutoPagado)}</td>
+                    <td class="py-2 px-2 text-right font-semibold text-navy-900">${fmt(brutoConv)}</td>
+                    <td class="py-2 px-2 text-right font-bold ${diffMes > 0.01 ? 'text-red-600' : 'text-emerald-600'}">${diffMes > 0 ? '+' : ''}${fmt(diffMes)}</td>
+                    <td class="py-2 px-2 text-right text-amber-700 font-medium">${fmt(intMes)}</td>
+                    <td class="py-2 px-2 text-center no-print">
+                        <button onclick="verDetalleMes(${idx})" title="Ver fórmulas del mes" class="text-slate-500 hover:text-navy-900 p-1 rounded hover:bg-slate-200 cursor-pointer">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbodyMeses.appendChild(tr);
+            });
+
+            const totalPagado = sumSB_P + sumAnt_P + sumPPV_P + sumPPN_P + sumPT_P;
+            const totalConv = sumSB_D + sumAnt_D + sumPPV_D + sumPPN_D + sumPT_D;
+            const deudaBrutaAcumulada = Math.max(0, totalConv - totalPagado);
+            const deudaNetaPendiente = Math.max(0, deudaBrutaAcumulada - p.atrTotal);
+
+            // Actualizar alerta
+            const pctEmpresaSep = p.sbConv > 0 ? ((1695.07 / p.sbConv) * 100).toFixed(2) : '0.00';
+            document.getElementById('texto-alerta-parcialidad').innerHTML =
+                `En las nóminas de sep–nov se abona un SB de <strong>1.695,07 €</strong> sobre <strong>${fmt(p.sbConv)}</strong> (<strong>${pctEmpresaSep}%</strong>). Estás calculando el derecho según convenio con una jornada real del <strong>${p.pctJornada.toFixed(2)}%</strong>, antigüedad T1 <strong>${fmt(p.ant1 * ratio)}</strong> (Ene–Jun) y T2 <strong>${fmt(p.ant2 * ratio)}</strong> (Jul–Dic).`;
+
+            // Actualizar KPIs
+            document.getElementById('kpi-deuda-bruta').textContent = fmt(deudaBrutaAcumulada);
+            document.getElementById('kpi-atrasos').textContent = '-' + fmt(p.atrTotal);
+            document.getElementById('kpi-principal').textContent = fmt(deudaNetaPendiente);
+            document.getElementById('kpi-interes').textContent = fmt(interesTotal);
+            document.getElementById('kpi-interes-sub').textContent = `${p.interesAnual}% anual (Art. 29.3 ET)`;
+            document.getElementById('kpi-total').textContent = fmt(deudaNetaPendiente + interesTotal);
+
+            // Desglose por concepto
+            const conceptos = [
+                { nombre: 'Salario Base', desc: `${p.pctJornada.toFixed(2)}% sobre ${fmt(p.sbConv)}`, p: sumSB_P, d: sumSB_D },
+                { nombre: 'Antigüedad', desc: `T1: ${fmt(p.ant1 * ratio)} | T2: ${fmt(p.ant2 * ratio)}`, p: sumAnt_P, d: sumAnt_D },
+                { nombre: 'P.P. Verano + Navidad', desc: `(SB + Antigüedad) ÷ 12 cada una`, p: sumPPV_P + sumPPN_P, d: sumPPV_D + sumPPN_D },
+                { nombre: 'Plus Transporte', desc: p.ptIntegro ? 'Íntegro (100%)' : `Prorrateado (${p.pctJornada.toFixed(2)}%)`, p: sumPT_P, d: sumPT_D }
+            ];
+
+            document.getElementById('tabla-conceptos-body').innerHTML = conceptos.map(c => {
+                const diff = c.d - c.p;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4">
+                            <div class="font-semibold text-navy-900">${c.nombre}</div>
+                            <div class="text-[10px] text-slate-400">${c.desc}</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-right text-slate-600">${fmt(c.p)}</td>
+                        <td class="py-2.5 px-3 text-right font-medium text-navy-900">${fmt(c.d)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold ${diff > 0.01 ? 'text-red-600' : 'text-emerald-600'}">${diff > 0 ? '+' : ''}${fmt(diff)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('tabla-conceptos-foot').innerHTML = `
+                <tr>
+                    <td class="py-2.5 px-4">Deuda Bruta Acumulada</td>
+                    <td class="py-2.5 px-3 text-right">${fmt(totalPagado)}</td>
+                    <td class="py-2.5 px-3 text-right">${fmt(totalConv)}</td>
+                    <td class="py-2.5 px-4 text-right text-red-600">${fmt(deudaBrutaAcumulada)}</td>
+                </tr>
+                <tr class="text-emerald-800 bg-emerald-50/60">
+                    <td class="py-2 px-4" colspan="3">(-) Recibo de Atrasos ya abonado (29/09/2026)</td>
+                    <td class="py-2 px-4 text-right">-${fmt(p.atrTotal)}</td>
+                </tr>
+                <tr class="bg-navy-900 text-white">
+                    <td class="py-2.5 px-4" colspan="3">Deuda Bruta Neta Pendiente</td>
+                    <td class="py-2.5 px-4 text-right">${fmt(deudaNetaPendiente)}</td>
+                </tr>
+            `;
+
+            actualizarGrafico(labelsGrafico, dataPagado, dataDebido);
+            lucide.createIcons();
+        }
+
+        function actualizarCampo(idx, campo, valor) {
+            nominas[idx][campo] = parseFloat(valor) || 0;
+            recalcularTodo();
+        }
+
+        function actualizarTramo(idx, valor) {
+            nominas[idx].tramo = parseInt(valor) || 1;
+            recalcularTodo();
+        }
+
+        function verDetalleMes(idx) {
+            const m = nominas[idx];
+            const p = obtenerParametros();
+            const ratio = p.pctJornada / 100;
+            const antBase = m.tramo === 1 ? p.ant1 : p.ant2;
+
+            const sbConv = p.sbConv * ratio;
+            const antConv = antBase * ratio;
+            const ppCada = (sbConv + antConv) / 12;
+            const ptConv = p.ptIntegro ? p.ptConv : p.ptConv * ratio;
+
+            const brutoPag = m.sb + m.ant + m.ppv + m.ppn + m.pt;
+            const brutoConv = sbConv + antConv + (ppCada * 2) + ptConv;
+            const diffMes = brutoConv - brutoPag;
+            const intMes = diffMes > 0 ? diffMes * (p.interesAnual / 100) * (m.mesesMora / 12) : 0;
+
+            document.getElementById('modal-detalle-titulo').textContent = `Desglose y Fórmulas — ${m.periodo} (Tramo ${m.tramo})`;
+            document.getElementById('modal-detalle-contenido').innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <div><strong>Salario Base:</strong> <span class="text-slate-500 text-xs">${fmt(p.sbConv)} × ${p.pctJornada.toFixed(2)}%</span></div>
+                        <div class="font-semibold">${fmt(sbConv)} <span class="text-xs text-slate-400">(Pag: ${fmt(m.sb)})</span></div>
+                    </div>
+                    <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <div><strong>Antigüedad (T${m.tramo}):</strong> <span class="text-slate-500 text-xs">${fmt(antBase)} × ${p.pctJornada.toFixed(2)}%</span></div>
+                        <div class="font-semibold">${fmt(antConv)} <span class="text-xs text-slate-400">(Pag: ${fmt(m.ant)})</span></div>
+                    </div>
+                    <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <div><strong>P.P. Verano + Navidad:</strong> <span class="text-slate-500 text-xs">(${fmt(sbConv)} + ${fmt(antConv)}) ÷ 12 × 2</span></div>
+                        <div class="font-semibold">${fmt(ppCada * 2)} <span class="text-xs text-slate-400">(Pag: ${fmt(m.ppv + m.ppn)})</span></div>
+                    </div>
+                    <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <div><strong>Plus Transporte:</strong> <span class="text-slate-500 text-xs">${p.ptIntegro ? '100% íntegro' : p.pctJornada.toFixed(2)+'% prorrateado'}</span></div>
+                        <div class="font-semibold">${fmt(ptConv)} <span class="text-xs text-slate-400">(Pag: ${fmt(m.pt)})</span></div>
+                    </div>
+                    <div class="flex justify-between pt-2 text-base font-bold text-navy-900">
+                        <span>Diferencia Bruta del Mes</span>
+                        <span class="text-red-600">${fmt(diffMes)}</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-amber-800 bg-amber-50 p-2 rounded-lg">
+                        <span>Interés por mora (${p.interesAnual}% × ${m.mesesMora}/12 meses)</span>
+                        <strong>${fmt(intMes)}</strong>
+                    </div>
+                    <p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg">
+                        Horas en alta declaradas: <strong>${m.horas} h</strong>. Horas complementarias pagadas en este mes (no incluidas en comparativa fija): <strong>${fmt(m.hc)}</strong>.
+                    </p>
+                </div>
+            `;
+            document.getElementById('modal-detalle').classList.remove('hidden');
+        }
+
+        function abrirModalMes() {
+            document.getElementById('modal-nuevo-mes').classList.remove('hidden');
+        }
+
+        function cerrarModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function confirmarNuevoMes() {
+            const nombre = document.getElementById('nuevo-nombre').value.trim() || 'Dic 2025';
+            const tramo = parseInt(document.getElementById('nuevo-tramo').value) || 1;
+            const mora = parseInt(document.getElementById('nuevo-mora').value) || 12;
+            const sb = parseFloat(document.getElementById('nuevo-sb').value) || 0;
+            const ant = parseFloat(document.getElementById('nuevo-ant').value) || 0;
+            const pt = parseFloat(document.getElementById('nuevo-pt').value) || 0;
+            const pp = (sb + ant) / 12;
+
+            nominas.unshift({
+                id: 'extra-' + Date.now(),
+                periodo: nombre,
+                tramo,
+                mesesMora: mora,
+                sb,
+                ant,
+                hc: 0,
+                ppv: Number(pp.toFixed(2)),
+                ppn: Number(pp.toFixed(2)),
+                pt,
+                horas: 151
+            });
+
+            cerrarModal('modal-nuevo-mes');
+            recalcularTodo();
+            mostrarToast(`Se añadió "${nombre}" correctamente.`);
+        }
+
+        function actualizarGrafico(labels, pagado, debido) {
+            const ctx = document.getElementById('graficoComparativo').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Bruto Pagado (sin HC)', data: pagado, backgroundColor: '#94a3b8', borderRadius: 4 },
+                        { label: 'Bruto Convenio Debido', data: debido, backgroundColor: '#0f172a', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+                    scales: {
+                        y: { beginAtZero: false, suggestedMin: 1800, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function exportarCSV() {
+            const p = obtenerParametros();
+            const ratio = p.pctJornada / 100;
+            let csv = 'Periodo;Tramo;SB Pagado;Antiguedad Pagada;PP Verano;PP Navidad;Plus Transp;Bruto Pagado (sin HC);Bruto Convenio;Diferencia;Interes Mora\n';
+            nominas.forEach(m => {
+                const antBase = m.tramo === 1 ? p.ant1 : p.ant2;
+                const sbC = p.sbConv * ratio;
+                const antC = antBase * ratio;
+                const ppC = ((sbC + antC) / 12) * 2;
+                const ptC = p.ptIntegro ? p.ptConv : p.ptConv * ratio;
+                const bPag = m.sb + m.ant + m.ppv + m.ppn + m.pt;
+                const bConv = sbC + antC + ppC + ptC;
+                const diff = bConv - bPag;
+                const intM = diff > 0 ? diff * (p.interesAnual / 100) * (m.mesesMora / 12) : 0;
+                csv += `${m.periodo};T${m.tramo};${m.sb.toFixed(2)};${m.ant.toFixed(2)};${m.ppv.toFixed(2)};${m.ppn.toFixed(2)};${m.pt.toFixed(2)};${bPag.toFixed(2)};${bConv.toFixed(2)};${diff.toFixed(2)};${intM.toFixed(2)}\n`;
+            });
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Calculadora_Deuda_Salarial_Diana_2026.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast('Archivo CSV descargado correctamente.');
+        }
+
+        document.querySelectorAll('#param-sb, #param-pt, #param-pt-modo, #param-ant1, #param-ant2, #param-horas-anuales, #param-horas-sem, #param-semanas-lab, #param-pct-jornada, #param-interes, #param-pagas, #atr-sb, #atr-hc, #atr-ppv, #atr-ppn, #atr-pt').forEach(el => {
+            el.addEventListener('input', recalcularTodo);
+            el.addEventListener('change', recalcularTodo);
+        });
+
+        window.onload = function() {
+            recalcularTodo();
+        };
+    </script>
+</body>
+</html>
