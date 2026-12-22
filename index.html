@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Javier Carretón | Software Developer & Systems</title>
+    <meta name="description" content="Portfolio profesional de Javier Carretón: desarrollo Full-Stack (Java Spring Boot, Angular), arquitectura SaaS, bases de datos PostgreSQL y DevOps.">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.12);
+            --green: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding: 2.5rem 1.25rem;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        /* Header / Hero */
+        header {
+            padding-bottom: 2.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2.5rem;
+        }
+
+        .status {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--green);
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+        }
+
+        .role {
+            font-size: 1.15rem;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .summary {
+            color: var(--muted);
+            font-size: 1rem;
+            max-width: 720px;
+            margin-bottom: 1.5rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+            color: #0f172a;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 2.75rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.01em;
+        }
+
+        /* Experience Timeline */
+        .exp-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .exp-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .exp-company {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .exp-date {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .exp-card ul {
+            margin: 0.75rem 0 1rem 1.25rem;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .exp-card li {
+            margin-bottom: 0.45rem;
+        }
+
+        /* Skills & Languages Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .skill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .skill-card h3 {
+            font-size: 0.95rem;
+            color: #ffffff;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .tag {
+            font-size: 0.76rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+        }
+
+        .lang-level {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="status">● Disponible para conectar</span>
+            <h1>Javier Carretón</h1>
+            <p class="role">Desarrollador Full-Stack · Java / Spring Boot · Angular · Cloud &amp; CI/CD</p>
+            <p class="summary">
+                Especializado en el desarrollo, mantenimiento y evolución de plataformas SaaS empresariales en entornos cloud. Experiencia en arquitectura backend con Spring Boot, frontend con Angular, modelado y migraciones de bases de datos PostgreSQL y automatización de despliegues.
+            </p>
+            <div class="actions">
+                <a class="btn btn-primary" href="mailto:contacto@jcarreton.com">Contactar por Email</a>
+                <a class="btn" href="https://www.linkedin.com/in/TU_USUARIO_LINKEDIN" target="_blank" rel="noopener">LinkedIn</a>
+                <a class="btn" href="https://github.com/TU_USUARIO_GITHUB" target="_blank" rel="noopener">GitHub</a>
+                <!-- Si subes un PDF al mismo repo, descomenta esta línea: -->
+                <!-- <a class="btn" href="./CV_Javier_Carreton.pdf" target="_blank">Descargar CV (PDF)</a> -->
+            </div>
+        </header>
+
+        <section>
+            <h2>Experiencia Profesional</h2>
+
+            <article class="exp-card">
+                <div class="exp-header">
+                    <div>
+                        <span class="exp-title">Desarrollador Full-Stack</span>
+                        <span class="exp-company"> · Novaltra</span>
+                    </div>
+                    <span class="exp-date">Actualidad</span>
+                </div>
+                <p style="font-size: 0.92rem; color: var(--muted);">
+                    Desarrollo y mantenimiento del ecosistema SaaS Construction 4.0 (<em>Work, Libros Digitales, Plus, Rehabimat, Profit e Indycce</em>).
+                </p>
+                <ul>
+                    <li>Diseño y evolución de servicios backend con <strong>Java / Spring Boot</strong> y librerías compartidas internas (<code>novaltra-utils</code>).</li>
+                    <li>Desarrollo y migración de interfaces web con <strong>Angular (v8 / v20)</strong> y componentes reutilizables (<code>@novaltra/novaltra-libs</code>).</li>
+                    <li>Gestión de bases de datos relacionales <strong>PostgreSQL</strong> con control de versiones de esquema mediante <strong>Liquibase</strong>.</li>
+                    <li>Implementación de cumplimiento normativo y facturación electrónica (<strong>Verifactu</strong>).</li>
+                    <li>Integración y despliegue continuo (<strong>CI/CD</strong>) con <strong>GitLab CI</strong> en entornos de contenedores sobre <strong>IBM Cloud IKS</strong> (Kubernetes).</li>
+                </ul>
+                <div class="tags">
+                    <span class="tag">Java</span>
+                    <span class="tag">Spring Boot</span>
+                    <span class="tag">Angular 8 / 20</span>
+                    <span class="tag">PostgreSQL</span>
+                    <span class="tag">Liquibase</span>
+                    <span class="tag">GitLab CI</span>
+                    <span class="tag">IBM Cloud IKS</span>
+                    <span class="tag">Verifactu</span>
+                </div>
+            </article>
+        </section>
+
+        <section>
+            <h2>Stack Tecnológico y Competencias</h2>
+            <div class="grid">
+                <div class="skill-card">
+                    <h3>Backend &amp; Datos</h3>
+                    <div class="tags">
+                        <span class="tag">Java</span>
+                        <span class="tag">Spring Boot</span>
+                        <span class="tag">APIs REST</span>
+                        <span class="tag">PostgreSQL</span>
+                        <span class="tag">Liquibase</span>
+                        <span class="tag">SQL</span>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Frontend</h3>
+                    <div class="tags">
+                        <span class="tag">Angular</span>
+                        <span class="tag">TypeScript</span>
+                        <span class="tag">HTML5 &amp; CSS3</span>
+                        <span class="tag">Librerías UI</span>
+                    </div>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Cloud, DevOps &amp; Sistemas</h3>
+                    <div class="tags">
+                        <span class="tag">Git &amp; GitLab CI</span>
+                        <span class="tag">Docker</span>
+                        <span class="tag">Kubernetes (IKS)</span>
+                        <span class="tag">Linux</span>
+                        <span class="tag">Redes &amp; Seguridad</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Idiomas</h2>
+            <div class="grid">
+                <div class="skill-card">
+                    <h3>Castellano</h3>
+                    <p class="lang-level">Nativo</p>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Catalán</h3>
+                    <p class="lang-level">Nativo</p>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Inglés</h3>
+                    <p class="lang-level">Competencia profesional / En preparación C1</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Contacto</h2>
+            <div class="exp-card" style="margin-bottom: 0;">
+                <p style="font-size: 0.94rem; color: var(--muted); margin-bottom: 0.85rem;">
+                    Si quieres comentar una oportunidad laboral, un proyecto o simplemente conectar, puedes escribirme directamente o visitar mi perfil en LinkedIn.
+                </p>
+                <div class="actions">
+                    <a class="btn btn-primary" href="mailto:contacto@jcarreton.com">contacto@jcarreton.com</a>
+                    <a class="btn" href="https://www.linkedin.com/in/TU_USUARIO_LINKEDIN" target="_blank" rel="noopener">Perfil de LinkedIn</a>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <span>© 2026 Javier Carretón · jcarreton.com</span>
+            <span>Portfolio Profesional</span>
+        </footer>
+    </div>
+</body>
+</html>
